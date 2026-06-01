@@ -1,0 +1,45 @@
+<div class="login-page">
+  <div class="login-card">
+
+    <div class="login-brand">
+      <div class="brand-logo">V</div>
+      <h1 class="brand-name">Venmito</h1>
+      <p class="brand-sub">Sign in to your account</p>
+    </div>
+
+    <form class="login-form" (ngSubmit)="login()">
+      <label class="field">
+        <span>Email</span>
+        <input
+          type="email"
+          [(ngModel)]="form.email"
+          name="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          [disabled]="loading()"
+        />
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input
+          type="password"
+          [(ngModel)]="form.password"
+          name="password"
+          placeholder="Password"
+          autocomplete="current-password"
+          [disabled]="loading()"
+        />
+      </label>
+
+      @if (error()) {
+        <p class="login-error">{{ error() }}</p>
+      }
+
+      <button type="submit" class="btn-login" [disabled]="loading()">
+        @if (loading()) { Signing in… } @else { Sign In }
+      </button>
+    </form>
+
+  </div>
+</div>

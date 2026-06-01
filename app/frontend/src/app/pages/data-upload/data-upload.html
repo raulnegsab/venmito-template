@@ -1,0 +1,190 @@
+<div class="page">
+  <h1 class="page-title">Data Upload</h1>
+  <p class="page-sub">
+    The filename must match a table name
+    <span class="table-chips">
+      <span class="tc">people</span><span class="tc">promotions</span><span class="tc">transactions</span><span class="tc">transfers</span><span class="tc">users</span>
+    </span>
+    — duplicate rows are skipped automatically. After each upload, data is consolidated across all tables by matching on email, phone, and ID.
+  </p>
+
+  <div class="consolidate-bar">
+    <button class="btn-consolidate" [disabled]="consolidating()" (click)="consolidateNow()">
+      @if (consolidating()) {
+        <span class="spin-icon"></span> Consolidating…
+      } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Consolidate Data Now
+      }
+    </button>
+    <span class="consolidate-hint">Matches entities across all tables and saves unified profiles to the database.</span>
+  </div>
+
+  @if (consolidationError()) {
+    <p class="error-banner">{{ consolidationError() }}</p>
+  }
+
+  @if (lastConsolidation()) {
+    <div class="consolidation-result">
+      <span class="cr-label">Consolidated</span>
+      <span class="cr-divider"></span>
+      <span class="cr-stat">{{ lastConsolidation()!.entities_total }} entities</span>
+      <span class="cr-divider"></span>
+      <span class="cr-stat">{{ lastConsolidation()!.promotions_linked }} promotions linked</span>
+      <span class="cr-divider"></span>
+      <span class="cr-stat">{{ lastConsolidation()!.transactions_linked }} transactions linked</span>
+      @if ((lastConsolidation()!.orphaned_promotions + lastConsolidation()!.orphaned_transactions) > 0) {
+        <span class="cr-divider"></span>
+        <span class="cr-stat cr-orphan">{{ lastConsolidation()!.orphaned_promotions + lastConsolidation()!.orphaned_transactions }} unmatched records</span>
+      }
+    </div>
+  }
+
+  <div
+    class="drop-zone"
+    [class.drag-over]="dragOver"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+    (click)="fileInput.click()"
+  >
+    <div class="drop-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+    </div>
+    <p class="drop-primary">Drag &amp; drop files here, or <span class="drop-link">browse</span></p>
+    <p class="drop-secondary">JSON &nbsp;·&nbsp; XML &nbsp;·&nbsp; YML &nbsp;·&nbsp; CSV &nbsp;·&nbsp; XLS &nbsp;·&nbsp; XLSX</p>
+    <input #fileInput type="file" [accept]="acceptString" multiple hidden (change)="onFileInput($event)" />
+  </div>
+
+  @if (errorMsg()) {
+    <p class="error-banner">{{ errorMsg() }}</p>
+  }
+
+  @if (files().length > 0) {
+    <div class="list-header">
+      <span class="list-count">{{ files().length }} file{{ files().length !== 1 ? 's' : '' }} queued</span>
+      @if (hasReady()) {
+        <button class="btn-primary" (click)="uploadAll()">Upload All</button>
+      }
+    </div>
+
+    <ul class="file-list">
+      @for (file of files(); track file.name; let i = $index) {
+
+        <li class="file-item" [ngClass]="'item-' + file.status">
+
+          <div class="file-row">
+
+            <div class="state-icon">
+              @if (file.status === 'done') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/>
+                </svg>
+              }
+              @if (file.status === 'error') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              }
+              @if (file.status === 'uploading') {
+                <span class="spin-icon"></span>
+              }
+            </div>
+
+            <span class="file-badge" [attr.data-type]="fileIcon(file.name)">{{ fileIcon(file.name) }}</span>
+
+            <div class="file-meta">
+              <span class="file-name">{{ file.name }}</span>
+              <span class="file-size">{{ formatSize(file.size) }}</span>
+            </div>
+
+            <div class="file-actions">
+              @if (file.status === 'ready') {
+                <button class="btn-upload" (click)="uploadFile(i)">Upload</button>
+                <button class="btn-icon" (click)="removeFile(i)" title="Remove">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              }
+              @if (file.status === 'error') {
+                <button class="btn-retry" (click)="retryFile(i)">Retry</button>
+                <button class="btn-icon" (click)="removeFile(i)" title="Remove">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              }
+            </div>
+
+          </div>
+
+          @if (file.status === 'uploading') {
+            <div class="progress-track">
+              <div class="progress-bar"></div>
+            </div>
+            <p class="status-label uploading-label">Uploading…</p>
+          }
+
+          @if (file.status === 'done' && file.result) {
+            <div class="result-row">
+              <span class="result-table">{{ file.result.table }}</span>
+              <span class="divider"></span>
+              <span class="stat inserted">
+                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                {{ file.result.inserted }} inserted
+              </span>
+              @if (file.result.skipped > 0) {
+                <span class="stat skipped" [title]="'Already in DB — use Clear All Data to re-import'">{{ file.result.skipped }} skipped</span>
+              }
+              @if (file.result.errors.length > 0) {
+                <span class="stat errors">{{ file.result.errors.length }} error{{ file.result.errors.length !== 1 ? 's' : '' }}</span>
+              }
+            </div>
+            @if (file.result.consolidation) {
+              <div class="consolidation-result inline-consolidation">
+                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span class="cr-label">Consolidated</span>
+                <span class="cr-divider"></span>
+                <span class="cr-stat">{{ file.result.consolidation.entities_total }} entities</span>
+                <span class="cr-divider"></span>
+                <span class="cr-stat">{{ file.result.consolidation.promotions_linked }} promos linked</span>
+                <span class="cr-divider"></span>
+                <span class="cr-stat">{{ file.result.consolidation.transactions_linked }} txs linked</span>
+              </div>
+            }
+            @if (file.result.skipped > 0 && file.result.skipReasons.length > 0) {
+              <details class="skip-list">
+                <summary>Why were rows skipped?</summary>
+                <ul>
+                  @for (r of file.result.skipReasons; track r) { <li>{{ r }}</li> }
+                  @if (file.result.skipped > file.result.skipReasons.length) {
+                    <li class="more-hint">…and {{ file.result.skipped - file.result.skipReasons.length }} more (same reason — rows already exist in the DB)</li>
+                  }
+                </ul>
+                <p class="skip-hint">To re-import this data, use <strong>Clear All Data</strong> on the Dashboard first.</p>
+              </details>
+            }
+            @if (file.result.errors.length > 0) {
+              <details class="error-list">
+                <summary>Show row errors</summary>
+                <ul>
+                  @for (e of file.result.errors; track e) { <li>{{ e }}</li> }
+                </ul>
+              </details>
+            }
+          }
+
+          @if (file.status === 'error') {
+            <p class="status-label error-label">{{ file.errorMsg }}</p>
+          }
+
+        </li>
+      }
+    </ul>
+  }
+</div>

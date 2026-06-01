@@ -1,0 +1,241 @@
+.page { max-width: 1600px; }
+
+.page-header { margin-bottom: 1.75rem; }
+
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.export-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+
+  &:hover:not([disabled]) { background: #f3f4f6; border-color: #9ca3af; }
+  &[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+  &.btn-pdf {
+    border-color: #c7d2fe;
+    color: #4338ca;
+    background: #eef2ff;
+    &:hover:not([disabled]) { background: #e0e7ff; border-color: #a5b4fc; }
+  }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #667eea;
+  text-decoration: none;
+  margin-bottom: 0.75rem;
+  &:hover { text-decoration: underline; }
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0 0 0.3rem;
+}
+
+.page-sub {
+  font-size: 0.875rem;
+  color: #718096;
+  margin: 0;
+}
+
+.state-msg {
+  padding: 3rem;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  &.error-msg { color: #dc2626; }
+}
+
+/* stat row */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1.25rem 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  &.highlight {
+    border-color: #c7d2fe;
+    background: #fafbff;
+  }
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.stat-track {
+  margin-top: 0.5rem;
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s ease;
+  &.indigo { background: #667eea; }
+  &.green  { background: #22c55e; }
+}
+
+/* sections */
+.section { margin-bottom: 2rem; }
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0 0 0.875rem;
+}
+
+.empty-msg {
+  font-size: 0.875rem;
+  color: #94a3b8;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin: 0;
+}
+
+/* tables */
+.table-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+thead tr { background: #f8fafc; }
+
+th {
+  padding: 0.7rem 1rem;
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+  &.num { text-align: right; }
+}
+
+tbody tr {
+  transition: background 0.1s;
+  &:hover { background: #f8fafc; }
+  &:not(:last-child) td { border-bottom: 1px solid #f1f5f9; }
+}
+
+td {
+  padding: 0.75rem 1rem;
+  color: #334155;
+  &.num   { text-align: right; white-space: nowrap; }
+  &.muted { color: #94a3b8; }
+}
+
+.promo-name, .item-name {
+  font-weight: 500;
+  color: #1e293b;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rate-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #dbeafe;
+  color: #1d4ed8;
+
+  &.green { background: #dcfce7; color: #15803d; }
+  &.zero  { background: #f1f5f9; color: #94a3b8; }
+}
+
+.revenue {
+  font-weight: 600;
+  color: #15803d;
+}
+
+/* inline bar chart */
+.bar-cell { min-width: 120px; }
+
+.bar-track {
+  height: 6px;
+  background: #f1f5f9;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea, #a78bfa);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+  min-width: 2px;
+}
+

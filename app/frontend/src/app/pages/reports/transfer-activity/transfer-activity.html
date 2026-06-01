@@ -1,0 +1,133 @@
+<div class="page">
+
+  <div class="page-header">
+    <a class="back-link" routerLink="/reports">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+      </svg>
+      Reports
+    </a>
+    <div class="title-row">
+      <div>
+        <h1 class="page-title">Bilateral Transfer Activity</h1>
+        <p class="page-sub">People who both send and receive transfers — ranked by total activity. Shows the balance between what they send and receive.</p>
+      </div>
+      <div class="export-actions">
+        <button class="btn-export" [disabled]="!report()" (click)="exportExcel()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Export CSV
+        </button>
+        <button class="btn-export btn-pdf" [disabled]="!report()" (click)="exportPdf()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Export PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="state-msg">Loading report…</div>
+  } @else if (error()) {
+    <div class="state-msg error-msg">{{ error() }}</div>
+  } @else if (report(); as r) {
+
+    @if (r.people.length === 0) {
+      <div class="state-msg">No bilateral activity found. This report requires people who appear as both sender and recipient across the transfers data.</div>
+    } @else {
+
+      <div class="stat-row">
+        <div class="stat-card highlight">
+          <div class="stat-value">{{ r.summary.bilateral_count }}</div>
+          <div class="stat-label">Bilateral Members</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ r.summary.total_participants }}</div>
+          <div class="stat-label">Total Participants</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ r.summary.total_transfers }}</div>
+          <div class="stat-label">Total Transfers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">${{ r.summary.total_volume }}</div>
+          <div class="stat-label">Total Volume</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-field">
+          <label class="filter-label">Email / Name</label>
+          <div class="input-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="filter-input" placeholder="Search…" [value]="emailFilter()" (input)="onEmail($event)" />
+          </div>
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">From</label>
+          <input type="date" class="filter-input date-input" [value]="fromDate()" (change)="onFromDate($event)" />
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">To</label>
+          <input type="date" class="filter-input date-input" [value]="toDate()" (change)="onToDate($event)" />
+        </div>
+        @if (hasFilters) {
+          <button class="btn-clear" (click)="clearFilters()">Clear</button>
+        }
+        <span class="filter-count">{{ filteredPeople().length }} result{{ filteredPeople().length !== 1 ? 's' : '' }}</span>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Person</th>
+              <th class="num">Sent</th>
+              <th class="num">Sent $</th>
+              <th class="num">Received</th>
+              <th class="num">Received $</th>
+              <th>Send / Receive Balance</th>
+              <th class="num">Net Flow</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of filteredPeople(); track p.person_id) {
+              <tr>
+                <td class="person-cell">
+                  @if (p.name) {
+                    <span class="person-name">{{ p.name }}</span>
+                    <span class="person-email">{{ p.email }}</span>
+                  } @else {
+                    <span class="person-name">{{ p.email }}</span>
+                  }
+                </td>
+                <td class="num muted">{{ p.sent_count }}</td>
+                <td class="num sent-amt">${{ p.sent_total }}</td>
+                <td class="num muted">{{ p.received_count }}</td>
+                <td class="num recv-amt">${{ p.received_total }}</td>
+                <td class="balance-cell">
+                  <div class="balance-track">
+                    <div class="balance-sent"  [style.width.%]="sentBarPct(p)"></div>
+                    <div class="balance-recv"  [style.width.%]="100 - sentBarPct(p)"></div>
+                  </div>
+                  <div class="balance-legend">
+                    <span class="bl-sent">{{ sentBarPct(p) }}% sent</span>
+                    <span class="bl-recv">{{ 100 - sentBarPct(p) }}% recv</span>
+                  </div>
+                </td>
+                <td class="num">
+                  <span class="net-badge" [class.positive]="p.net_flow > 0" [class.negative]="p.net_flow < 0" [class.neutral]="p.net_flow === 0">
+                    {{ p.net_flow > 0 ? '+' : '' }}${{ p.net_flow }}
+                  </span>
+                </td>
+                <td class="num total-count">{{ p.total_count }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    }
+  }
+
+</div>

@@ -1,0 +1,118 @@
+<div class="page">
+
+  <div class="page-header">
+    <a class="back-link" routerLink="/reports">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+      </svg>
+      Reports
+    </a>
+    <div class="title-row">
+      <div>
+        <h1 class="page-title">Best Seller by Store</h1>
+        <p class="page-sub">Top-revenue item per store, by month.</p>
+      </div>
+      <div class="export-actions">
+        <button class="btn-export" [disabled]="!selectedYear()" (click)="exportExcel()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Export CSV
+        </button>
+        <button class="btn-export btn-pdf" [disabled]="!report()" (click)="exportPdf()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Export PDF
+        </button>
+      </div>
+    </div>
+    @if (selectedYear(); as y) {
+      <p class="print-year-label">{{ y.year }} &nbsp;·&nbsp; {{ y.stores.length }} stores &nbsp;·&nbsp; {{ y.months.length }} months</p>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="state-msg">Loading report…</div>
+  } @else if (error()) {
+    <div class="state-msg error-msg">{{ error() }}</div>
+  } @else if (report(); as r) {
+
+    @if (r.years.length === 0) {
+      <div class="state-msg">No data found. Upload transactions with a store name and date to see this report.</div>
+    } @else {
+
+      @if (selectedYear(); as y) {
+
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="stat-value">{{ r.years.length }}</div>
+            <div class="stat-label">Years with Data</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-value">{{ y.stores.length }}</div>
+            <div class="stat-label">Active Stores</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{{ y.months.length }}</div>
+            <div class="stat-label">Months with Sales</div>
+          </div>
+        </div>
+
+        <div class="year-tabs">
+          @for (yr of r.years; track yr.year; let i = $index) {
+            <button class="year-tab" [class.active]="yearIndex() === i" (click)="selectYear(i)">
+              {{ yr.year }}
+            </button>
+          }
+        </div>
+
+        <div class="pagination-bar">
+          <span class="page-info">
+            Stores {{ storeRange().start }}–{{ storeRange().end }} of {{ storeRange().total }}
+          </span>
+          <div class="page-btns">
+            <button class="page-btn" (click)="prevPage()" [disabled]="pageIndex() === 0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              Prev
+            </button>
+            <span class="page-num">{{ pageIndex() + 1 }} / {{ totalPages() }}</span>
+            <button class="page-btn" (click)="nextPage()" [disabled]="pageIndex() === totalPages() - 1">
+              Next
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th class="th-month">Month</th>
+                @for (store of pagedStores(); track store) {
+                  <th class="th-store" [ngClass]="storeAccent(store)">{{ store }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (month of y.months; track month.month) {
+                <tr>
+                  <td class="td-month">{{ month.month_name }}</td>
+                  @for (store of pagedStores(); track store) {
+                    @if (cell(store, month.by_store); as c) {
+                      <td class="td-cell">
+                        <span class="cell-item">{{ c.best_item }}</span>
+                        <span class="cell-meta">${{ c.revenue }} · {{ c.quantity }} sold</span>
+                      </td>
+                    } @else {
+                      <td class="td-empty">—</td>
+                    }
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      }
+
+    }
+  }
+
+</div>

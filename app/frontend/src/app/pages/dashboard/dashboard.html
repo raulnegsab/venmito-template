@@ -1,0 +1,136 @@
+<div class="page">
+
+  <div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">Overview of your Venmito data.</p>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">Loading…</div>
+  } @else if (stats(); as s) {
+
+    <div class="hero-card">
+      <div class="hero-inner">
+        <span class="hero-label">Total Revenue</span>
+        <span class="hero-value">{{ fmtRevenue(s.counts.total_revenue) }}</span>
+        <span class="hero-sub">across {{ s.counts.transactions }} transactions</span>
+      </div>
+      <div class="hero-bg-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.12">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <a class="kpi-card" routerLink="/people">
+        <div class="kpi-icon people">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <span class="kpi-value">{{ s.counts.people | number }}</span>
+        <span class="kpi-label">People</span>
+      </a>
+      <a class="kpi-card" routerLink="/transactions">
+        <div class="kpi-icon transactions">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <span class="kpi-value">{{ s.counts.transactions | number }}</span>
+        <span class="kpi-label">Transactions</span>
+      </a>
+      <a class="kpi-card" routerLink="/transfers">
+        <div class="kpi-icon transfers">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </div>
+        <span class="kpi-value">{{ s.counts.transfers | number }}</span>
+        <span class="kpi-label">Transfers</span>
+      </a>
+      <a class="kpi-card" routerLink="/promotions">
+        <div class="kpi-icon promotions">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <span class="kpi-value">{{ s.counts.promotions | number }}</span>
+        <span class="kpi-label">Promotions</span>
+      </a>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">Item Sales &amp; Promotions Over Time</h2>
+          <p class="chart-sub">Monthly transaction revenue vs. promotions sent</p>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item revenue">
+            <span class="legend-dot"></span>Revenue
+          </span>
+          <span class="legend-item promos">
+            <span class="legend-dot"></span>Promotions
+          </span>
+        </div>
+      </div>
+
+      @if (!chart()) {
+        <div class="chart-empty">No dated transactions or promotions found.</div>
+      } @else {
+        <div class="chart-wrap">
+          <svg [attr.viewBox]="'0 0 ' + svgW + ' ' + svgH" preserveAspectRatio="none" class="chart-svg">
+            <defs>
+              <linearGradient id="gradRev" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%"   stop-color="#10b981" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="gradPromo" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%"   stop-color="#6366f1" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            @for (g of chart()!.gridLines; track g.y) {
+              <line [attr.x1]="chart()!.chartLeft" [attr.x2]="svgW - 56"
+                    [attr.y1]="g.y" [attr.y2]="g.y"
+                    stroke="#f1f5f9" stroke-width="1"/>
+              <text [attr.x]="chart()!.chartLeft - 8" [attr.y]="g.y + 4"
+                    text-anchor="end" class="axis-label">{{ g.label }}</text>
+            }
+
+            @for (r of chart()!.rightLabels; track r.y) {
+              <text [attr.x]="svgW - 48" [attr.y]="r.y + 4"
+                    text-anchor="start" class="axis-label axis-right">{{ r.label }}</text>
+            }
+
+            <path [attr.d]="chart()!.promoArea" fill="url(#gradPromo)"/>
+            <path [attr.d]="chart()!.revArea"   fill="url(#gradRev)"/>
+
+            <path [attr.d]="chart()!.promoLine" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+            <path [attr.d]="chart()!.revLine"   fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            @for (dot of chart()!.dots; track dot.label; let i = $index) {
+              <g class="dot-group" (mouseenter)="hoveredDot.set(i)" (mouseleave)="hoveredDot.set(null)">
+                <circle [attr.cx]="dot.cx" [attr.cy]="dot.cy" r="3.5"
+                        fill="#10b981" stroke="#fff" stroke-width="1.5"
+                        [class.dot-active]="hoveredDot() === i"/>
+              </g>
+            }
+
+            <!-- tooltip: rendered last so it paints above all dots -->
+            @if (hoveredDotData(); as dot) {
+              <g pointer-events="none">
+                <rect [attr.x]="dot.cx - 54" [attr.y]="dot.tooltipY" width="108" height="40"
+                      rx="6" fill="#1e293b" opacity="0.93"/>
+                <text [attr.x]="dot.cx" [attr.y]="dot.tooltipY + 16" text-anchor="middle" class="tooltip-label">{{ dot.label }}</text>
+                <text [attr.x]="dot.cx - 8" [attr.y]="dot.tooltipY + 32" text-anchor="end"   class="tooltip-rev">${{ dot.rev }}</text>
+                <text [attr.x]="dot.cx + 2" [attr.y]="dot.tooltipY + 32" text-anchor="start" class="tooltip-promo">· {{ dot.promo }} promos</text>
+              </g>
+            }
+
+            @for (lbl of chart()!.labels; track lbl.x) {
+              <text [attr.x]="lbl.x" [attr.y]="chart()!.chartBottom + 22"
+                    text-anchor="middle" class="axis-label">{{ lbl.text }}</text>
+            }
+          </svg>
+        </div>
+      }
+    </div>
+
+  }
+</div>

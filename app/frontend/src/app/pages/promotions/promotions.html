@@ -1,0 +1,109 @@
+<div class="page">
+
+  <div class="page-header">
+    <h1 class="page-title">Promotions</h1>
+    <button class="btn-primary" (click)="openNew()">+ New Promotion</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input class="search-input" type="text" placeholder="Search promotions…" [ngModel]="filterText()" (ngModelChange)="onFilter($event)" name="filter" />
+    </div>
+    <span class="record-count">{{ filteredPromotions().length }} record{{ filteredPromotions().length !== 1 ? 's' : '' }}</span>
+  </div>
+
+  <div class="table-card">
+    @if (loading()) {
+      <div class="state-msg">Loading…</div>
+    } @else if (filteredPromotions().length === 0) {
+      <div class="state-msg">
+        {{ filterText() ? 'No results match your search.' : 'No promotions yet. Click "+ New Promotion" to add one.' }}
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Client Email</th>
+              <th>Telephone</th>
+              <th>Promotion</th>
+              <th>Responded</th>
+              <th>Promotion Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (promo of paginatedPromotions(); track promo.id) {
+              <tr>
+                <td class="id-cell">{{ promo.id }}</td>
+                <td>{{ promo.client_email }}</td>
+                <td>{{ promo.telephone }}</td>
+                <td>{{ promo.promotion }}</td>
+                <td><span class="badge" [ngClass]="respondedClass(promo.responded)">{{ promo.responded }}</span></td>
+                <td>{{ formatDate(promo.promotion_date) }}</td>
+                <td class="actions-cell">
+                  <button class="btn-edit" (click)="openEdit(promo)">Edit</button>
+                  <button class="btn-delete" (click)="deletePromotion(promo.id)">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginator [total]="filteredPromotions().length" [page]="page()" (pageChange)="page.set($event)" />
+    }
+  </div>
+
+  @if (showModal()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ isEditing() ? 'Edit Promotion' : 'New Promotion' }}</h2>
+          <button class="close-btn" (click)="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <form (ngSubmit)="save()">
+            <div class="form-grid">
+              <label class="field full-width">
+                <span>Client Email <em>*</em></span>
+                <input type="email" [(ngModel)]="form.client_email" name="client_email" placeholder="client@example.com" />
+              </label>
+              <label class="field">
+                <span>Telephone</span>
+                <input type="tel" [(ngModel)]="form.telephone" name="telephone" placeholder="533-849-3913" />
+              </label>
+              <label class="field">
+                <span>Responded</span>
+                <select [(ngModel)]="form.responded" name="responded">
+                  <option value="Pending">Pending</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </label>
+              <label class="field full-width">
+                <span>Promotion</span>
+                <input type="text" [(ngModel)]="form.promotion" name="promotion" placeholder="e.g. Summer Sale 20% off" />
+              </label>
+              <label class="field">
+                <span>Promotion Date</span>
+                <input type="date" [(ngModel)]="form.promotion_date" name="promotion_date" />
+              </label>
+            </div>
+            @if (error()) {
+              <p class="form-error">{{ error() }}</p>
+            }
+            <div class="modal-footer">
+              <button type="button" class="btn-cancel" (click)="closeModal()">Cancel</button>
+              <button type="submit" class="btn-primary">{{ isEditing() ? 'Save Changes' : 'Add Promotion' }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

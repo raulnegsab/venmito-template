@@ -1,0 +1,52 @@
+<div class="page">
+  <h1 class="page-title">Settings</h1>
+
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">Data Management</h2>
+      <p class="section-sub">Manage stored records across all tables.</p>
+    </div>
+
+    <div class="danger-zone">
+      <div class="danger-header">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        Danger Zone
+      </div>
+      <div class="danger-body">
+        <div class="danger-row">
+          <div class="danger-info">
+            <span class="danger-label">Clear All Data</span>
+            <span class="danger-desc">Permanently deletes every row from all tables. This action cannot be undone.</span>
+          </div>
+          @if (!confirming() && !clearing()) {
+            <button class="btn-danger" (click)="armClear()">Clear All Data</button>
+          }
+          @if (confirming()) {
+            <div class="confirm-row">
+              <span class="confirm-warning">Are you sure? This wipes all tables.</span>
+              <button class="btn-confirm" (click)="confirmClear()">Yes, delete everything</button>
+              <button class="btn-cancel"  (click)="cancelClear()">Cancel</button>
+            </div>
+          }
+          @if (clearing()) {
+            <span class="clearing-msg"><span class="spinner"></span> Clearing…</span>
+          }
+        </div>
+        @if (clearResult()) {
+          <div class="clear-result">
+            <span class="clear-ok">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              All tables cleared —
+            </span>
+            @for (entry of clearResult()! | keyvalue; track entry.key) {
+              <span class="clear-chip">{{ entry.key }}: {{ entry.value }}</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
